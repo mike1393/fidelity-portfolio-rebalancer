@@ -1,65 +1,118 @@
-import Image from "next/image";
+'use client'
+
+import { useState } from 'react'
+import CsvUpload from '@/components/CsvUpload'
+import AllocationTable from '@/components/AllocationTable'
+import ConfigPanel from '@/components/ConfigPanel'
+import Recommendation from '@/components/Recommendation'
+import PreviewTable from '@/components/PreviewTable'
+import { parseFidelityCsv } from '@/lib/csv-parser'
+import { rebalance } from '@/lib/rebalancer'
+import type { ParsedPortfolio, RebalanceResult } from '@/lib/types'
+
+type Step = 'upload' | 'allocation' | 'config' | 'result'
 
 export default function Home() {
+  const [step, setStep] = useState<Step>('upload')
+  const [parseError, setParseError] = useState<string | null>(null)
+  const [portfolio, setPortfolio] = useState<ParsedPortfolio | null>(null)
+  const [result, setResult] = useState<RebalanceResult | null>(null)
+  const [allowSelling, setAllowSelling] = useState(false)
+
+  const handleCsvLoaded = (csvText: string) => {
+    const parsed = parseFidelityCsv(csvText)
+    if (!parsed.success) {
+      setParseError(parsed.error.message)
+      setPortfolio(null)
+      setStep('upload')
+      return
+    }
+    setParseError(null)
+    setPortfolio(parsed.data)
+    setStep('allocation')
+  }
+
+  const handleCalculate = (
+    targets: Record<string, number>,
+    additionalCash: number,
+    selling: boolean,
+  ) => {
+    if (!portfolio) return
+    setAllowSelling(selling)
+    const res = rebalance({
+      holdings: portfolio.holdings,
+      cash: portfolio.cash,
+      additionalCash,
+      targets,
+      allowSelling: selling,
+    })
+    setResult(res)
+    setStep('result')
+  }
+
+  const handleReset = () => {
+    setStep('upload')
+    setPortfolio(null)
+    setResult(null)
+    setParseError(null)
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+    <main className="max-w-3xl mx-auto px-4 py-8">
+      <h1 className="text-2xl font-bold mb-1">Fidelity Portfolio Rebalancer</h1>
+      <p className="text-sm text-gray-500 mb-6">
+        Upload your Fidelity positions CSV, set target allocations, and get rebalancing instructions.
+      </p>
+
+      {/* Step 1: Upload */}
+      <section className="mb-8">
+        <h2 className="text-lg font-semibold mb-3">1. Upload Positions</h2>
+        <CsvUpload onFileLoaded={handleCsvLoaded} error={parseError} />
+      </section>
+
+      {/* Step 2: Current Allocation */}
+      {portfolio && step !== 'upload' && (
+        <section className="mb-8">
+          <h2 className="text-lg font-semibold mb-3">2. Current Allocation</h2>
+          <AllocationTable portfolio={portfolio} />
+        </section>
+      )}
+
+      {/* Step 3: Configuration */}
+      {portfolio && step !== 'upload' && (
+        <section className="mb-8">
+          <h2 className="text-lg font-semibold mb-3">3. Configure Rebalance</h2>
+          <ConfigPanel
+            holdings={portfolio.holdings}
+            cash={portfolio.cash}
+            onCalculate={handleCalculate}
+          />
+        </section>
+      )}
+
+      {/* Step 4: Results */}
+      {result && step === 'result' && (
+        <>
+          <section className="mb-8">
+            <h2 className="text-lg font-semibold mb-3">4. Recommendation</h2>
+            <Recommendation result={result} allowSelling={allowSelling} />
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-lg font-semibold mb-3">5. Allocation Preview</h2>
+            <PreviewTable result={result} />
+          </section>
+        </>
+      )}
+
+      {step !== 'upload' && (
+        <button
+          onClick={handleReset}
+          className="text-sm text-gray-500 hover:text-gray-700 underline"
+        >
+          Start over with a new CSV
+        </button>
+      )}
+    </main>
+  )
 }
