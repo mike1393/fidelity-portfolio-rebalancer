@@ -2,58 +2,41 @@
 
 ## Project Status
 
-Design and planning are complete. Project scaffolding (Tasks 1-3) is done. **Implementation starts at Task 4.**
+All tasks complete. **Ready for final commit and deploy.**
 
 ## Completed Tasks
 
 - **Task 1:** Next.js project scaffolded with TypeScript, Tailwind, Vitest
 - **Task 2:** Shared types defined in `src/lib/types.ts`
 - **Task 3:** Test fixtures created in `test/fixtures/`
+- **Task 4:** CSV parser implemented with TDD (`src/lib/csv-parser.ts`, 5 tests passing)
+- **Task 5:** Formatting utilities (`src/lib/format.ts`)
+- **Task 6:** Rebalancer — selling disabled, Case 1 (full rebalance)
+- **Task 7:** Rebalancer — Cases 2 (partial) and 3 (wait)
+- **Task 8:** Rebalancer — selling enabled
+- **Task 9:** Rebalancer — edge cases (20 total tests passing)
+- **Task 10:** CsvUpload component
+- **Task 11:** AllocationTable component
+- **Task 12:** ConfigPanel component
+- **Task 13:** Recommendation component
+- **Task 14:** PreviewTable component
+- **Task 15:** Main page wired up with progressive disclosure flow
+- **Task 16:** Build verification — 20 tests pass, static export succeeds
 
-## Remaining Dependencies to Install
+## Environment Note
 
-Before starting Task 4, install:
-```bash
-npm install papaparse
-npm install --save-dev @types/papaparse @testing-library/react @testing-library/jest-dom jsdom
-```
+Use Linux-native Node.js in WSL: `export PATH="/home/mike/.local/node/bin:$PATH"` before running npm/npx.
 
 ## Documents
 
 All in `docs/`:
 
-- `2026-03-15-fidelity-rebalancer-design.md` — **Design spec** (reviewed and approved). Contains all requirements, algorithm definitions, edge cases, and UI flow.
-- `2026-03-15-fidelity-rebalancer.md` — **Implementation plan** (reviewed and approved). Contains 17 tasks across 4 chunks with complete code, test cases, and exact file paths.
+- `2026-03-15-fidelity-rebalancer-design.md` — **Design spec** (reviewed and approved).
+- `2026-03-15-fidelity-rebalancer.md` — **Implementation plan** (reviewed and approved).
 - `sample-fidelity-export.csv` — **Real Fidelity positions CSV** used as the `test/fixtures/valid-portfolio.csv` fixture.
-
-## How to Execute
-
-The implementation plan is designed for subagent-driven development with TDD. Use `superpowers:subagent-driven-development` to execute it.
-
-**Start at Task 4** (CSV parser implementation). Tasks 1-3 are already committed.
 
 ## Remaining Tasks
 
-### Chunk 1 (continued):
-- Task 4: CSV parser implementation (TDD)
-- Task 5: Formatting utilities
-
-### Chunk 2 — Rebalancing Engine:
-- Task 6: Rebalancer — selling disabled, Case 1 (full rebalance)
-- Task 7: Rebalancer — Cases 2 (partial) and 3 (wait)
-- Task 8: Rebalancer — selling enabled
-- Task 9: Rebalancer — edge cases
-
-### Chunk 3 — UI Components:
-- Task 10: CsvUpload component
-- Task 11: AllocationTable component
-- Task 12: ConfigPanel component
-- Task 13: Recommendation component
-- Task 14: PreviewTable component
-
-### Chunk 4 — Assembly:
-- Task 15: Main page — wire everything together
-- Task 16: Build verification
 - Task 17: Final commit + deploy readiness
 
 ## Key Architecture Decisions
