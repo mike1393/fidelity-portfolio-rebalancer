@@ -45,10 +45,23 @@ With **selling enabled**, the app sells overweight positions and reinvests the p
 - **Selling triggers taxes.** If you enable selling, be aware of capital gains implications. The app does not account for tax lots, wash sales, or cost basis.
 - **No data leaves your browser.** The CSV is parsed entirely client-side. Nothing is uploaded to any server.
 
-## Development
+## Running the App
 
 ```bash
 npm install
+./start.sh
+```
+
+This builds the static site and serves it locally. Alternatively, run the steps manually:
+
+```bash
+npm run build          # Static export to out/
+npx serve@latest out   # Serve at http://localhost:3000
+```
+
+## Development
+
+```bash
 npm run dev       # Start dev server at http://localhost:3000
 npm run test      # Run unit tests (20 tests)
 npm run build     # Static export to out/
