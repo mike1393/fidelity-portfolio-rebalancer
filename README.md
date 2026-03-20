@@ -2,6 +2,8 @@
 
 A client-side web app that reads your Fidelity positions CSV and tells you exactly what to buy (and optionally sell) to rebalance your portfolio to target allocations.
 
+**Live app:** https://mike1393.github.io/fidelity-portfolio-rebalancer/
+
 ## How to Use
 
 1. **Export your positions from Fidelity**
