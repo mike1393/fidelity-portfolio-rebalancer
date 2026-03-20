@@ -121,8 +121,7 @@ function rebalanceNoSelling(
       remainingCash -= cost
     }
   } else {
-    const sorted = sortByAbsGapDesc(underweight)
-    for (const g of sorted) {
+    for (const g of underweight) {
       if (remainingCash < g.price) continue
       const maxSharesByGap = Math.floor(g.gap / g.price)
       const maxSharesByCash = Math.floor(remainingCash / g.price)
@@ -210,8 +209,14 @@ function rebalanceWithSelling(
     remainingCash -= cost
   }
 
+  const allUnderweightCovered = underweight.every(g => {
+    const bought = actions.find(a => a.symbol === g.symbol && a.type === 'buy')
+    const sharesBought = bought?.shares ?? 0
+    return sharesBought >= Math.floor(g.gap / g.price)
+  })
+
   return {
-    case: 'full',
+    case: allUnderweightCovered ? 'full' : 'partial',
     actions,
     remainingCash: Math.round(remainingCash * 100) / 100,
     minAdditionalCashForFullRebalance: 0,

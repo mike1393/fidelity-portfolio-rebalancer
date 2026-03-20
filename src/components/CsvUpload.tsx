@@ -10,11 +10,15 @@ interface CsvUploadProps {
 export default function CsvUpload({ onFileLoaded, error }: CsvUploadProps) {
   const [isDragging, setIsDragging] = useState(false)
   const [fileName, setFileName] = useState<string | null>(null)
+  const [fileError, setFileError] = useState<string | null>(null)
 
   const handleFile = useCallback((file: File) => {
     if (!file.name.endsWith('.csv')) {
+      setFileError('Please upload a .csv file')
+      setFileName(null)
       return
     }
+    setFileError(null)
     setFileName(file.name)
     const reader = new FileReader()
     reader.onload = (e) => {
@@ -73,7 +77,7 @@ export default function CsvUpload({ onFileLoaded, error }: CsvUploadProps) {
           )}
         </label>
       </div>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {(error || fileError) && <p className="mt-2 text-sm text-red-600">{error || fileError}</p>}
     </div>
   )
 }

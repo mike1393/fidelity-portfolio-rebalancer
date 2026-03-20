@@ -10,7 +10,7 @@ import { parseFidelityCsv } from '@/lib/csv-parser'
 import { rebalance } from '@/lib/rebalancer'
 import type { ParsedPortfolio, RebalanceResult } from '@/lib/types'
 
-type Step = 'upload' | 'allocation' | 'config' | 'result'
+type Step = 'upload' | 'allocation' | 'result'
 
 export default function Home() {
   const [step, setStep] = useState<Step>('upload')
